@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Регистрация - Typeland{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/register.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-4">
+        <div class="minecraft-card p-4 mt-5">
+            <div class="text-center mb-4">
+                <img src="{% static 'images/typeland_logo.png' %}" alt="Логотип Typeland" class="mb-3" style="height: 80px; width: 80px; border-radius: 50%;">
+                <h3 class="text-success">Регистрация</h3>
+                <p class="text-muted">Создайте новый аккаунт</p>
+            </div>
+
+            <form method="post" id="registerForm">
+                {% csrf_token %}
+
+                <div id="formErrors" class="alert alert-danger d-none">
+                    Пожалуйста, исправьте ошибки ниже.
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Имя пользователя</label>
+                    <input type="text" class="form-control minecraft-input" name="username" id="id_username" required>
+                    <div class="invalid-feedback" id="usernameError"></div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Имя</label>
+                        <input type="text" class="form-control minecraft-input" name="first_name" id="id_first_name">
+                        <div class="invalid-feedback" id="firstNameError"></div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Фамилия</label>
+                        <input type="text" class="form-control minecraft-input" name="last_name" id="id_last_name">
+                        <div class="invalid-feedback" id="lastNameError"></div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control minecraft-input" name="email" id="id_email" required>
+                    <div class="invalid-feedback" id="emailError"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Номер телефона</label>
+                    <input type="tel" class="form-control minecraft-input" name="phone" id="id_phone" placeholder="+79999999999" required>
+                    <div class="form-text">Формат: +79999999999</div>
+                    <div class="invalid-feedback" id="phoneError"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Пароль</label>
+                    <input type="password" class="form-control minecraft-input" name="password1" id="id_password1" required>
+                    <div class="invalid-feedback" id="password1Error"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Подтверждение пароля</label>
+                    <input type="password" class="form-control minecraft-input" name="password2" id="id_password2" required>
+                    <div class="invalid-feedback" id="password2Error"></div>
+                </div>
+
+                <button type="submit" class="btn btn-minecraft w-100" id="registerBtn">
+                    <i class="bi bi-person-plus me-2"></i>
+                    Зарегистрироваться
+                </button>
+
+                <div class="text-center mt-3">
+                    <small class="text-muted">
+                        Уже есть аккаунт? <a href="{% url 'login' %}">Войти</a>
+                    </small>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/register.js' %}"></script>
+{% endblock %}

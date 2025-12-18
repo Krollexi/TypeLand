@@ -1,0 +1,200 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Правила - Typeland{% endblock %}
+
+{% block extra_css %}
+<style>
+.rules-section {
+    padding: 80px 0;
+    background: #1a1a1a;
+    color: #ffffff;
+}
+
+.rule-card {
+    background: #2d2d2d;
+    border-radius: 15px;
+    padding: 30px;
+    margin-bottom: 30px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    border-left: 5px solid var(--minecraft-green);
+    color: #ffffff;
+}
+
+.rule-number {
+    background: var(--minecraft-green);
+    color: white;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.important-rule {
+    border-left-color: #ff5555;
+}
+
+.important-rule .rule-number {
+    background: #ff5555;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="rules-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-12 text-center mb-5">
+                <h1 class="display-4 fw-bold text-success mb-3">Правила сервера Typeland</h1>
+                <p class="lead text-light">Соблюдение правил обязательно для всех игроков. Нарушение правил может привести к бану.</p>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <!-- Основные правила -->
+                <div class="rule-card">
+                    <div class="rule-number">1</div>
+                    <h4 class="text-success mb-3">Общие правила поведения</h4>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Уважайте других игроков и администрацию</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Не используйте нецензурную лексику в общем чате</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Не спамьте в чате</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Не рекламируйте другие серверы</li>
+                    </ul>
+                </div>
+
+                <div class="rule-card">
+                    <div class="rule-number">2</div>
+                    <h4 class="text-success mb-3">Ролевая игра</h4>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Все действия должны соответствовать ролевой игре</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Используйте /me для описания действий</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Не нарушайте атмосферу RP</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Играйте свою роль последовательно</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Уважайте роли других игроков</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Не используйте OOC информацию в RP</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Поддерживайте реалистичность событий</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Используйте /do для описания результатов действий</li>
+                    </ul>
+                </div>
+
+                <div class="rule-card">
+                    <div class="rule-number">3</div>
+                    <h4 class="text-success mb-3">Экономика и торговля</h4>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Не используйте читы и баги для получения преимущества</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Торгуйте честно</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Не занимайтесь мошенничеством</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Соблюдайте рыночные цены</li>
+                    </ul>
+                </div>
+
+                <div class="rule-card">
+                    <div class="rule-number">4</div>
+                    <h4 class="text-success mb-3">Строительство и территория</h4>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Не стройте в чужих территориях без разрешения</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Соблюдайте архитектурный стиль сервера</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Не создавайте лаг-машины</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Убирайте за собой строительный мусор</li>
+                    </ul>
+                </div>
+
+                <div class="rule-card important-rule">
+                    <div class="rule-number">!</div>
+                    <h4 class="text-danger mb-3">Запрещенные действия</h4>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><i class="bi bi-x-circle text-danger me-2"></i>Использование читов и хаков</li>
+                        <li class="mb-2"><i class="bi bi-x-circle text-danger me-2"></i>Гриферство и вандализм</li>
+                        <li class="mb-2"><i class="bi bi-x-circle text-danger me-2"></i>Домогательства и травля</li>
+                        <li class="mb-2"><i class="bi bi-x-circle text-danger me-2"></i>Распространение вредоносного ПО</li>
+                        <li class="mb-2"><i class="bi bi-x-circle text-danger me-2"></i>Продажа аккаунтов и предметов за реальные деньги</li>
+                    </ul>
+                </div>
+
+                <div class="rule-card">
+                    <div class="rule-number">5</div>
+                    <h4 class="text-success mb-3">Администрация</h4>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Решения администрации окончательны</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Не пытайтесь обходить наказания</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Обращайтесь к администрации вежливо</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Не выдавайте себя за администратора</li>
+                    </ul>
+                </div>
+
+                <div class="rule-card">
+                    <div class="rule-number">6</div>
+                    <h4 class="text-success mb-3">Технические правила</h4>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Используйте стабильную версию игры</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Не используйте модификации, дающие преимущество</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Сообщайте о найденных багах администрации</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Не эксплуатируйте баги</li>
+                    </ul>
+                </div>
+
+                <div class="rule-card">
+                    <div class="rule-number">7</div>
+                    <h4 class="text-success mb-3">Правила фракций и организаций</h4>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Соблюдайте иерархию в своей фракции</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Не предавайте свою организацию</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Уважайте нейтральные зоны</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Не вербуйте игроков силой</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Согласовывайте крупные операции с администрацией</li>
+                    </ul>
+                </div>
+
+                <div class="rule-card">
+                    <div class="rule-number">8</div>
+                    <h4 class="text-success mb-3">Правила бизнеса и экономики</h4>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Регистрируйте бизнес официально</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Не монополизируйте рынок</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Платите налоги государству</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Честно ведите бухгалтерию</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Не используйте бизнес для отмывания денег</li>
+                    </ul>
+                </div>
+
+                <div class="rule-card">
+                    <div class="rule-number">9</div>
+                    <h4 class="text-success mb-3">Правила транспорта и движения</h4>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Соблюдайте ПДД</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Не паркуйтесь в неположенных местах</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Не используйте транспорт для побега от полиции</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Проходите техосмотр регулярно</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Не создавайте пробки намеренно</li>
+                    </ul>
+                </div>
+
+                <div class="rule-card">
+                    <div class="rule-number">10</div>
+                    <h4 class="text-success mb-3">Правила медицины и здравоохранения</h4>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Лечите всех пациентов одинаково</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Не отказывайте в помощи без причины</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Соблюдайте врачебную тайну</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Не используйте медицинские знания во вред</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Проходите повышение квалификации</li>
+                    </ul>
+                </div>
+
+                <div class="text-center mt-5">
+                    <div class="alert alert-dark">
+                        <h5><i class="bi bi-info-circle me-2"></i>Важно!</h5>
+                        <p class="mb-0">Администрация оставляет за собой право изменять правила без предварительного уведомления. Регулярно проверяйте эту страницу на обновления.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

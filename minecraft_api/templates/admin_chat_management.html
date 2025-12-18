@@ -1,0 +1,403 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Управление чатами - Typeland{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/profile.css' %}">
+<style>
+.chat-management-section {
+    padding: 80px 0;
+    background: #1a1a1a;
+    color: #ffffff;
+}
+
+.chat-item {
+    background: #2d2d2d;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 15px;
+    border: 1px solid #3a3a3a;
+    transition: all 0.3s ease;
+}
+
+.chat-item:hover {
+    border-color: var(--minecraft-green);
+    transform: translateY(-2px);
+}
+
+.chat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.chat-messages {
+    max-height: 300px;
+    overflow-y: auto;
+    background: #1a1a1a;
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 15px;
+}
+
+.chat-message {
+    margin-bottom: 10px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #2a2a2a;
+}
+
+.chat-input-area {
+    display: flex;
+    gap: 10px;
+}
+
+.chat-input-area input {
+    flex: 1;
+    background: #2a2a2a;
+    border: 1px solid #3a3a3a;
+    color: white;
+    border-radius: 4px;
+    padding: 8px 12px;
+}
+
+.chat-input-area input:focus {
+    background: #2f2f2f;
+    border-color: var(--minecraft-green);
+    color: white;
+}
+
+.bug-report-item {
+    background: #2d2d2d;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 15px;
+    border-left: 4px solid #dc3545;
+}
+
+.bug-report-item .severity-low { border-left-color: #28a745; }
+.bug-report-item .severity-medium { border-left-color: #ffc107; }
+.bug-report-item .severity-high { border-left-color: #fd7e14; }
+.bug-report-item .severity-critical { border-left-color: #dc3545; }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="chat-management-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <h1 class="text-center mb-5">Управление чатами и сообщениями</h1>
+
+                <!-- Чаты с игроками -->
+                <div class="mb-5">
+                    <h3 class="text-success mb-4">
+                        <i class="bi bi-chat-dots me-2"></i>Чаты с игроками
+                    </h3>
+
+                    {% for player in players_with_chats %}
+                    <div class="chat-item">
+                        <div class="chat-header">
+                            <h5 class="mb-0 text-primary">{{ player.username }}</h5>
+                            <button class="btn btn-success btn-sm open-chat-btn" data-player-id="{{ player.id }}" data-player-name="{{ player.username }}">
+                                <i class="bi bi-chat me-1"></i>Открыть чат
+                            </button>
+                        </div>
+
+                        <div class="chat-messages" id="chat-messages-{{ player.id }}">
+                            <!-- Сообщения загружаются динамически -->
+                        </div>
+
+                        <div class="chat-input-area">
+                            <input type="text" class="chat-input" data-player-id="{{ player.id }}" placeholder="Введите сообщение..." onkeypress="handleChatKeyPress(event)">
+                            <button class="btn btn-success send-message-btn" data-player-id="{{ player.id }}">
+                                <i class="bi bi-send"></i>
+                            </button>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-chat-dots text-muted fs-1 mb-3"></i>
+                        <p class="text-muted">Пока нет активных чатов с игроками</p>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Сообщения об ошибках -->
+                <div class="mb-5">
+                    <h3 class="text-danger mb-4">
+                        <i class="bi bi-bug me-2"></i>Сообщения об ошибках
+                    </h3>
+
+                    {% for bug_report in bug_reports %}
+                    <div class="bug-report-item severity-{{ bug_report.severity }}">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <h6 class="mb-1">{{ bug_report.title }}</h6>
+                                <small class="text-muted">
+                                    От: {{ bug_report.reporter.username }} |
+                                    {{ bug_report.created_at|date:"d.m.Y H:i" }} |
+                                    Статус: {{ bug_report.get_status_display }}
+                                </small>
+                            </div>
+                            <span class="badge bg-secondary">{{ bug_report.get_severity_display }}</span>
+                        </div>
+
+                        <p class="mb-3">{{ bug_report.description }}</p>
+
+                        <div class="chat-input-area">
+                            <input type="text" class="bug-reply-input" data-bug-report-id="{{ bug_report.id }}" data-player-id="{{ bug_report.reporter.id }}" placeholder="Ответить на сообщение об ошибке..." onkeypress="handleBugReplyKeyPress(event)">
+                            <button class="btn btn-danger send-bug-reply-btn" data-bug-report-id="{{ bug_report.id }}" data-player-id="{{ bug_report.reporter.id }}">
+                                <i class="bi bi-reply"></i> Ответить
+                            </button>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-bug text-muted fs-1 mb-3"></i>
+                        <p class="text-muted">Нет сообщений об ошибках</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Модальное окно для чата с игроком -->
+<div class="modal fade" id="chatModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content bg-dark text-light">
+            <div class="modal-header">
+                <h5 class="modal-title" id="chatModalTitle">Чат с игроком</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="chat-messages" id="modal-chat-messages" style="max-height: 400px; overflow-y: auto;">
+                    <!-- Сообщения загружаются сюда -->
+                </div>
+                <div class="chat-input-area mt-3">
+                    <input type="text" id="modal-chat-input" placeholder="Введите сообщение..." class="form-control">
+                    <button class="btn btn-success" onclick="sendMessageFromModal()">
+                        <i class="bi bi-send"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentChatPlayerId = null;
+let currentBugReportId = null;
+
+// Открыть чат с игроком
+function openChat(playerId, playerName) {
+    currentChatPlayerId = playerId;
+    const modalTitle = document.getElementById('chatModalTitle');
+    if (modalTitle) {
+        modalTitle.textContent = `Чат с ${playerName}`;
+    }
+
+    // Загружаем историю чата
+    fetch(`/chat/player-chat/${playerId}/`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const messagesContainer = document.getElementById('modal-chat-messages');
+                if (messagesContainer) {
+                    messagesContainer.innerHTML = '';
+
+                    data.messages.forEach(msg => {
+                        addMessageToModalChat(msg.author, msg.message, msg.timestamp, msg.is_from_admin);
+                    });
+                }
+            }
+        });
+
+    const modalElement = document.getElementById('chatModal');
+    if (modalElement) {
+        const modal = new bootstrap.Modal(modalElement);
+        modal.show();
+    }
+}
+
+// Добавить сообщение в модальный чат
+function addMessageToModalChat(author, message, timestamp, isFromAdmin) {
+    const messagesContainer = document.getElementById('modal-chat-messages');
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `chat-message ${isFromAdmin ? 'text-end' : ''}`;
+    messageDiv.innerHTML = `<strong>${author}:</strong> ${message} <small class="text-muted">(${timestamp})</small>`;
+    messagesContainer.appendChild(messageDiv);
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+}
+
+// Отправить сообщение из модального окна
+function sendMessageFromModal() {
+    const input = document.getElementById('modal-chat-input');
+    const message = input.value.trim();
+
+    if (!message || !currentChatPlayerId) return;
+
+    fetch('/chat/reply-to-player/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify({
+            player_id: currentChatPlayerId,
+            message: message
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            addMessageToModalChat(data.message.author, data.message.message, data.message.timestamp, true);
+            input.value = '';
+        } else {
+            alert(data.message);
+        }
+    });
+}
+
+// Отправить ответ на сообщение об ошибке
+function sendBugReply(bugReportId, playerId) {
+    const input = document.querySelector(`.bug-reply-input[data-bug-report-id="${bugReportId}"]`);
+    const message = input.value.trim();
+
+    if (!message) return;
+
+    fetch('/chat/reply-to-player/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify({
+            player_id: playerId,
+            message: message
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            input.value = '';
+            alert('Ответ отправлен!');
+        } else {
+            alert(data.message);
+        }
+    });
+}
+
+// Обработчики клавиш
+function handleChatKeyPress(event) {
+    if (event.key === 'Enter') {
+        const input = event.target;
+        const playerId = input.dataset.playerId;
+        sendMessageToPlayer(playerId);
+    }
+}
+
+function handleBugReplyKeyPress(event) {
+    if (event.key === 'Enter') {
+        const input = event.target;
+        const bugReportId = input.dataset.bugReportId;
+        const playerId = input.dataset.playerId;
+        sendBugReply(bugReportId, playerId);
+    }
+}
+
+// Отправить сообщение игроку из списка
+function sendMessageToPlayer(playerId) {
+    const input = document.querySelector(`.chat-input[data-player-id="${playerId}"]`);
+    const message = input.value.trim();
+
+    if (!message) return;
+
+    fetch('/chat/reply-to-player/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify({
+            player_id: playerId,
+            message: message
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Добавляем сообщение в соответствующий контейнер
+            const messagesContainer = document.getElementById(`chat-messages-${playerId}`);
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'chat-message text-end';
+            messageDiv.innerHTML = `<strong>Вы (менеджер):</strong> ${message} <small class="text-muted">(${new Date().toLocaleTimeString()})</small>`;
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+            input.value = '';
+        } else {
+            alert(data.message);
+        }
+    });
+}
+
+// Вспомогательная функция
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+// Обработчик для модального чата
+document.getElementById('modal-chat-input').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        sendMessageFromModal();
+    }
+});
+
+// Инициализация обработчиков событий после загрузки DOM
+document.addEventListener('DOMContentLoaded', function() {
+    // Обработчики для кнопок открытия чата
+    document.querySelectorAll('.open-chat-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const playerId = this.dataset.playerId;
+            const playerName = this.dataset.playerName;
+            openChat(playerId, playerName);
+        });
+    });
+
+    // Обработчики для кнопок отправки сообщений
+    document.querySelectorAll('.send-message-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const playerId = this.dataset.playerId;
+            sendMessageToPlayer(playerId);
+        });
+    });
+
+    // Обработчики для кнопок ответа на баг-репорты
+    document.querySelectorAll('.send-bug-reply-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const bugReportId = this.dataset.bugReportId;
+            const playerId = this.dataset.playerId;
+            sendBugReply(bugReportId, playerId);
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,123 @@
+/* Стили для страницы багрепортов */
+
+/* Карточки багрепортов */
+.bug-description {
+    color: #e0e0e0;
+    line-height: 1.6;
+    margin-bottom: 0;
+}
+
+/* Статусы багрепортов */
+.bg-low {
+    background-color: #28a745 !important; /* Зеленый для низкой */
+}
+
+.bg-medium {
+    background-color: #ffc107 !important; /* Желтый для средней */
+}
+
+.bg-high {
+    background-color: #fd7e14 !important; /* Оранжевый для высокой */
+}
+
+.bg-critical {
+    background-color: #dc3545 !important; /* Красный для критической */
+}
+
+.bg-open {
+    background-color: #6c757d !important; /* Серый для открытой */
+}
+
+.bg-in_progress {
+    background-color: #0d6efd !important; /* Синий для в работе */
+}
+
+.bg-resolved {
+    background-color: #198754 !important; /* Зеленый для решенной */
+}
+
+.bg-closed {
+    background-color: #6c757d !important; /* Серый для закрытой */
+}
+
+/* Форма багрепорта */
+#bugReportForm .form-control {
+    background: #1a1a1a;
+    border: 1px solid #3a3a3a;
+    color: white;
+}
+
+#bugReportForm .form-control:focus {
+    background: #1f1f1f;
+    border-color: #dc3545;
+    color: white;
+}
+
+#bugReportForm .form-select {
+    background: #1a1a1a;
+    border: 1px solid #3a3a3a;
+    color: white;
+}
+
+#bugReportForm .form-select:focus {
+    background: #1f1f1f;
+    border-color: #dc3545;
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+    .minecraft-card {
+        margin: 0 1rem 1rem;
+    }
+
+    .badge {
+        font-size: 0.75rem;
+    }
+}
+
+/* Анимации */
+.minecraft-card {
+    animation: fadeInUp 0.5s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Hover эффекты */
+.minecraft-card:hover {
+    transform: translateY(-2px);
+    transition: transform 0.3s ease;
+}
+
+/* Индикатор серьезности */
+.severity-indicator {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin-right: 5px;
+}
+
+.severity-low {
+    background: #28a745;
+}
+
+.severity-medium {
+    background: #ffc107;
+}
+
+.severity-high {
+    background: #fd7e14;
+}
+
+.severity-critical {
+    background: #dc3545;
+}

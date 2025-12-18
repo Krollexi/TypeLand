@@ -1,0 +1,69 @@
+/* Стили для страницы отзывов */
+
+/* Карточки отзывов */
+.review-content {
+    color: #e0e0e0;
+    line-height: 1.6;
+    margin-bottom: 0;
+}
+
+.rating {
+    font-size: 1.2rem;
+}
+
+/* Форма отзыва */
+#reviewForm .form-control {
+    background: #1a1a1a;
+    border: 1px solid #3a3a3a;
+    color: white;
+}
+
+#reviewForm .form-control:focus {
+    background: #1f1f1f;
+    border-color: var(--minecraft-green);
+    color: white;
+}
+
+#reviewForm .form-select {
+    background: #1a1a1a;
+    border: 1px solid #3a3a3a;
+    color: white;
+}
+
+#reviewForm .form-select:focus {
+    background: #1f1f1f;
+    border-color: var(--minecraft-green);
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+    .rating {
+        font-size: 1rem;
+    }
+
+    .minecraft-card {
+        margin: 0 1rem 1rem;
+    }
+}
+
+/* Анимации */
+.minecraft-card {
+    animation: fadeInUp 0.5s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Hover эффекты */
+.minecraft-card:hover {
+    transform: translateY(-2px);
+    transition: transform 0.3s ease;
+}

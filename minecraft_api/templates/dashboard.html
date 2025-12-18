@@ -1,0 +1,340 @@
+{% extends 'base.html' %}
+
+{% block title %}Дашборд - Minecraft Admin{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 class="text-success mb-4">
+        <i class="bi bi-speedometer2 me-2"></i>
+        Дашборд Minecraft сервера
+    </h1>
+    
+    <!-- Статистика -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="minecraft-card p-4 text-center">
+                <i class="bi bi-people-fill fs-1 text-success mb-3"></i>
+                <h3>{{ total_players }}</h3>
+                <p class="text-muted mb-0">Всего игроков</p>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="minecraft-card p-4 text-center">
+                <i class="bi bi-currency-dollar fs-1 text-warning mb-3"></i>
+                <h3>{{ total_balance }} руб.</h3>
+                <p class="text-muted mb-0">Общий баланс</p>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="minecraft-card p-4 text-center">
+                <i class="bi bi-bag-check fs-1 text-info mb-3"></i>
+                <h3>{{ total_donations }}</h3>
+                <p class="text-muted mb-0">Всего донатов</p>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="minecraft-card p-4 text-center">
+                <i class="bi bi-key fs-1 text-primary mb-3"></i>
+                <h3>{{ active_passes }}</h3>
+                <p class="text-muted mb-0">Активных проходок</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Последние игроки -->
+    <div class="minecraft-card p-4 mb-4">
+        <h4 class="text-success mb-3">
+            <i class="bi bi-clock-history me-2"></i>
+            Последние зарегистрированные игроки
+        </h4>
+        
+        <div class="table-responsive">
+            <table class="table table-dark">
+                <thead>
+                    <tr>
+                        <th>Никнейм</th>
+                        <th>UUID</th>
+                        <th>Баланс</th>
+                        <th>Email</th>
+                        <th>Дата регистрации</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for player in recent_players %}
+                    <tr>
+                        <td>{{ player.username }}</td>
+                        <td><code>{{ player.uuid }}</code></td>
+                        <td class="text-success">{{ player.balance }} руб.</td>
+                        <td>{{ player.email|default:"-" }}</td>
+                        <td>{{ player.registered_at|date:"d.m.Y H:i" }}</td>
+                        <td>
+                            <a href="{% url 'player_detail' player.id %}" class="btn btn-sm btn-outline-info">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center">Нет игроков</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Последние покупки -->
+    <div class="minecraft-card p-4 mb-4">
+        <h4 class="text-success mb-3">
+            <i class="bi bi-cart me-2"></i>
+            Последние покупки
+        </h4>
+
+        <div class="table-responsive">
+            <table class="table table-dark">
+                <thead>
+                    <tr>
+                        <th>Игрок</th>
+                        <th>Предмет</th>
+                        <th>Дата покупки</th>
+                        <th>Статус</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for donation in recent_donations %}
+                    <tr>
+                        <td>{{ donation.player.username }}</td>
+                        <td>{{ donation.item.name }}</td>
+                        <td>{{ donation.purchased_at|date:"d.m.Y H:i" }}</td>
+                        <td>
+                            {% if donation.is_active %}
+                            <span class="badge bg-success">Активна</span>
+                            {% else %}
+                            <span class="badge bg-danger">Истекла</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center">Нет покупок</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Управление сообщениями об ошибках -->
+    <div class="minecraft-card p-4">
+        <h4 class="text-danger mb-3">
+            <i class="bi bi-bug-fill me-2"></i>
+            Сообщения об ошибках
+        </h4>
+
+        <div class="table-responsive">
+            <table class="table table-dark">
+                <thead>
+                    <tr>
+                        <th>Игрок</th>
+                        <th>Заголовок</th>
+                        <th>Серьезность</th>
+                        <th>Статус</th>
+                        <th>Дата</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for bug_report in recent_bug_reports %}
+                    <tr>
+                        <td>{{ bug_report.reporter.username }}</td>
+                        <td>{{ bug_report.title|truncatechars:30 }}</td>
+                        <td>
+                            <span class="badge bg-{{ bug_report.severity|lower }}">
+                                {{ bug_report.get_severity_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <select class="form-select form-select-sm bg-dark text-light border-secondary"
+                                    onchange="updateBugReportStatus({{ bug_report.id }}, this.value)">
+                                <option value="open" {% if bug_report.status == 'open' %}selected{% endif %}>Открыта</option>
+                                <option value="in_progress" {% if bug_report.status == 'in_progress' %}selected{% endif %}>В работе</option>
+                                <option value="resolved" {% if bug_report.status == 'resolved' %}selected{% endif %}>Решена</option>
+                                <option value="closed" {% if bug_report.status == 'closed' %}selected{% endif %}>Закрыта</option>
+                            </select>
+                        </td>
+                        <td>{{ bug_report.created_at|date:"d.m.Y H:i" }}</td>
+                        <td>
+                            {% if not bug_report.manager_response %}
+                            <button class="btn btn-sm btn-outline-primary me-1"
+                                    onclick="showResponseModal({{ bug_report.id }}, '{{ bug_report.title|escapejs }}', '{{ bug_report.description|escapejs }}')">
+                                <i class="bi bi-reply"></i> Ответить
+                            </button>
+                            {% endif %}
+                            <a href="{% url 'bug_reports' %}" class="btn btn-sm btn-outline-info">
+                                <i class="bi bi-eye"></i> Подробнее
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center">Нет сообщений об ошибках</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Модальное окно для ответа на сообщение об ошибке -->
+    <div class="modal fade" id="responseModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content bg-dark text-light border-secondary">
+                <div class="modal-header bg-dark border-secondary">
+                    <h5 class="modal-title text-danger">
+                        <i class="bi bi-reply me-2"></i>
+                        Ответ на сообщение об ошибке
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body bg-dark">
+                    <div id="bugReportDetails" class="bg-secondary p-3 rounded mb-3"></div>
+                    <div class="mt-3">
+                        <label class="form-label text-light">Ваш ответ:</label>
+                        <textarea class="form-control bg-dark text-light border-secondary" id="responseText" rows="4" placeholder="Введите ваш ответ..." style="color: #ffffff !important;"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer bg-dark border-secondary">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="button" class="btn btn-success" onclick="submitResponse()">
+                        <i class="bi bi-send me-1"></i>
+                        Отправить ответ
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+    .status-open { border-color: #dc3545 !important; }
+    .status-in_progress { border-color: #ffc107 !important; }
+    .status-resolved { border-color: #28a745 !important; }
+    .status-closed { border-color: #6c757d !important; }
+    </style>
+
+    <script>
+    let currentBugReportId = null;
+
+    function updateBugReportStatus(bugReportId, newStatus) {
+        fetch(`/bug-reports/${bugReportId}/status/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': document.querySelector('input[name="csrfmiddlewaretoken"]').value
+            },
+            body: JSON.stringify({
+                status: newStatus
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Обновляем стиль селекта в зависимости от статуса
+                const select = event.target;
+                select.className = `form-select form-select-sm bg-dark text-light border-secondary status-${newStatus}`;
+
+                // Показываем уведомление
+                showNotification('Статус обновлен', 'success');
+            } else {
+                alert(data.message || 'Ошибка при обновлении статуса');
+                // Возвращаем предыдущее значение
+                location.reload();
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Ошибка при обновлении статуса');
+            location.reload();
+        });
+    }
+
+    function showResponseModal(bugReportId, title, description) {
+        currentBugReportId = bugReportId;
+
+        const detailsHtml = `
+            <div class="mb-3">
+                <h6 class="text-danger">${title}</h6>
+                <p class="text-light">${description}</p>
+            </div>
+        `;
+
+        document.getElementById('bugReportDetails').innerHTML = detailsHtml;
+        document.getElementById('responseText').value = '';
+
+        const modal = new bootstrap.Modal(document.getElementById('responseModal'));
+        modal.show();
+    }
+
+    function submitResponse() {
+        if (!currentBugReportId) return;
+
+        const responseText = document.getElementById('responseText').value.trim();
+        if (!responseText) {
+            alert('Пожалуйста, введите текст ответа');
+            return;
+        }
+
+        fetch(`/bug-reports/${currentBugReportId}/respond/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': document.querySelector('input[name="csrfmiddlewaretoken"]').value
+            },
+            body: JSON.stringify({
+                response: responseText
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Закрываем модальное окно
+                const modal = bootstrap.Modal.getInstance(document.getElementById('responseModal'));
+                modal.hide();
+
+                // Обновляем страницу для отображения изменений
+                location.reload();
+            } else {
+                alert(data.message || 'Ошибка при отправке ответа');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Ошибка при отправке ответа');
+        });
+    }
+
+    function showNotification(message, type = 'info') {
+        // Создаем простое уведомление
+        const notification = document.createElement('div');
+        notification.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+        notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+        notification.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+
+        document.body.appendChild(notification);
+
+        // Автоматически удаляем через 3 секунды
+        setTimeout(() => {
+            if (notification.parentNode) {
+                notification.remove();
+            }
+        }, 3000);
+    }
+    </script>
+</div>
+{% endblock %}

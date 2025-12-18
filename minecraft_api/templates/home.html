@@ -1,0 +1,312 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Typeland - Лучший Minecraft сервер{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Стили для главной страницы */
+.hero-section {
+    background: linear-gradient(135deg, rgba(26, 26, 26, 0.8) 0%, rgba(45, 45, 45, 0.8) 100%), url('{% static "images/1697611503_klev-club-p-risunki-mainkraft-peizazh-22.jpg" %}');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    color: #ffffff;
+    padding: 80px 0;
+    position: relative;
+    overflow: hidden;
+    min-height: 70vh;
+    display: flex;
+    align-items: center;
+}
+
+
+.hero-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="%23ffffff" opacity="0.1"/><circle cx="75" cy="75" r="1" fill="%23ffffff" opacity="0.1"/><circle cx="50" cy="10" r="0.5" fill="%23ffffff" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+    pointer-events: none;
+}
+
+.min-vh-70 {
+    min-height: 70vh;
+}
+
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: 700;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    opacity: 0.8;
+}
+
+.hero-image-container {
+    position: relative;
+}
+
+
+.features-section {
+    padding: 80px 0;
+    background: #1a1a1a;
+    color: #ffffff;
+}
+
+.feature-card {
+    background: #2d2d2d;
+    border-radius: 15px;
+    padding: 30px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    transition: transform 0.3s ease;
+    margin-bottom: 30px;
+    color: #ffffff;
+}
+
+.feature-card:hover {
+    transform: translateY(-10px);
+}
+
+.cta-section {
+    background: linear-gradient(135deg, #2d1a1a 0%, #1a0f0f 100%);
+    color: #ffffff;
+    padding: 80px 0;
+    text-align: center;
+}
+
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero секция -->
+<section class="hero-section">
+    <div class="container-fluid px-0">
+        <div class="row align-items-center min-vh-70 g-0">
+            <div class="col-lg-7 px-2">
+                <h1 class="display-3 fw-bold mb-4">
+                    Добро пожаловать на <span class="text-warning">Typeland</span>
+                </h1>
+                <p class="lead mb-4 fs-5">
+                    Лучший Minecraft сервер с уникальными возможностями, дружным сообществом и незабываемыми приключениями!
+                    Присоединяйтесь к тысячам игроков и откройте для себя новый мир возможностей.
+                </p>
+                <div class="d-flex flex-wrap gap-3 mb-4">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'player_profile' %}" class="btn btn-warning btn-lg px-4 py-3">
+                            <i class="bi bi-play-circle me-2"></i>
+                            Начать игру
+                        </a>
+                        {% if not has_active_pass %}
+                        <a href="{% url 'player_profile' %}" class="btn btn-success btn-lg px-4 py-3">
+                            <i class="bi bi-ticket-perforated me-2"></i>
+                            Купить проходку
+                        </a>
+                        {% endif %}
+                    {% else %}
+                        <a href="{% url 'register' %}" class="btn btn-warning btn-lg px-4 py-3">
+                            <i class="bi bi-person-plus me-2"></i>
+                            Начать игру
+                        </a>
+                    {% endif %}
+                    <a href="#features" class="btn btn-outline-light btn-lg px-4 py-3">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Узнать больше
+                    </a>
+                </div>
+                <div class="row text-center mt-4">
+                    <div class="col-4">
+                        <div class="stat-number text-warning fw-bold fs-2">1000+</div>
+                        <div class="stat-label text-light">Активных игроков</div>
+                    </div>
+                    <div class="col-4">
+                        <div class="stat-number text-warning fw-bold fs-2">24/7</div>
+                        <div class="stat-label text-light">Работа сервера</div>
+                    </div>
+                    <div class="col-4">
+                        <div class="stat-number text-warning fw-bold fs-2">50+</div>
+                        <div class="stat-label text-light">Уникальных плагинов</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5 px-2">
+                <div class="hero-image-container">
+                    <img src="{% static 'images/pngwing.com.png' %}" alt="Minecraft Character" class="img-fluid shadow-lg" style="max-width: 600px; opacity: 0.8; filter: drop-shadow(0 0 15px rgba(0,0,0,0.2)); border-radius: 15px;">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Возможности сервера -->
+<section id="features" class="features-section">
+    <div class="container-fluid px-0">
+        <h2 class="text-center mb-5 px-5">Что можно делать на нашем RP сервере?</h2>
+        <div class="row px-5">
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <i class="bi bi-building text-success fs-1 mb-3"></i>
+                    <h4>Строить города</h4>
+                    <p>Создавайте уникальные города, дома и инфраструктуру. Станьте мэром или архитектором!</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <i class="bi bi-shop text-primary fs-1 mb-3"></i>
+                    <h4>Вести бизнес</h4>
+                    <p>Открывайте магазины, рестораны, фермы. Торгуйте, нанимайте сотрудников, развивайте экономику!</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <i class="bi bi-shield text-warning fs-1 mb-3"></i>
+                    <h4>Работать в полиции</h4>
+                    <p>Станьте офицером полиции, детективом или судьей. Поддерживайте порядок в городе!</p>
+                </div>
+            </div>
+        </div>
+        <div class="row px-5">
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <i class="bi bi-ambulance text-danger fs-1 mb-3"></i>
+                    <h4>Работать врачом</h4>
+                    <p>Лечите пациентов, работайте в больнице, спасайте жизни в экстренных ситуациях!</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <i class="bi bi-car-front text-info fs-1 mb-3"></i>
+                    <h4>Управлять транспортом</h4>
+                    <p>Работайте таксистом, водите автобусы, управляйте железной дорогой!</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <i class="bi bi-bank text-success fs-1 mb-3"></i>
+                    <h4>Работать в банке</h4>
+                    <p>Станьте банкиром, управляйте финансами, выдавайте кредиты, инвестируйте!</p>
+                </div>
+            </div>
+        </div>
+        <div class="row px-5">
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <i class="bi bi-newspaper text-warning fs-1 mb-3"></i>
+                    <h4>Работать журналистом</h4>
+                    <p>Пишите статьи, ведите новости, расследуйте преступления, влияйте на общественное мнение!</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <i class="bi bi-tools text-primary fs-1 mb-3"></i>
+                    <h4>Работать строителем</h4>
+                    <p>Строите дома, ремонтируете здания, создаете инфраструктуру города!</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <i class="bi bi-music-note text-success fs-1 mb-3"></i>
+                    <h4>Организовывать развлечения</h4>
+                    <p>Открывайте клубы, концерты, спортивные мероприятия, фестивали!</p>
+                </div>
+            </div>
+        </div>
+        <div class="row px-5">
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <i class="bi bi-tree text-success fs-1 mb-3"></i>
+                    <h4>Заниматься фермерством</h4>
+                    <p>Выращивайте урожай, разводите животных, продавайте продукты на рынке!</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <i class="bi bi-briefcase text-info fs-1 mb-3"></i>
+                    <h4>Работать адвокатом</h4>
+                    <p>Защищайте клиентов в суде, составляйте контракты, консультируйте по юридическим вопросам!</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <i class="bi bi-camera text-warning fs-1 mb-3"></i>
+                    <h4>Работать фотографом</h4>
+                    <p>Фотографируйте события, создавайте рекламу, ведите свадебные церемонии!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Расписание активностей -->
+<section class="schedule-section" style="padding: 80px 0; background: linear-gradient(135deg, #2d1b2d 0%, #1a0f1a 100%); color: #ffffff;">
+    <div class="container-fluid">
+        <h2 class="text-center mb-5">Расписание активностей на сервере</h2>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="schedule-card bg-dark text-light p-4 rounded shadow mb-4">
+                    <h4 class="text-primary mb-3"><i class="bi bi-sunrise me-2"></i>Утренние активности</h4>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><strong>8:00 - 10:00:</strong> Открытие магазинов и рынков</li>
+                        <li class="mb-2"><strong>9:00 - 11:00:</strong> Рабочие смены (полиция, врачи, строители)</li>
+                        <li class="mb-2"><strong>10:00:</strong> Ежедневные квесты и задания</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="schedule-card bg-dark text-light p-4 rounded shadow mb-4">
+                    <h4 class="text-primary mb-3"><i class="bi bi-sun me-2"></i>Дневные активности</h4>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><strong>12:00 - 14:00:</strong> Обеденное время, социальные мероприятия</li>
+                        <li class="mb-2"><strong>14:00 - 16:00:</strong> Торговля и бизнес активности</li>
+                        <li class="mb-2"><strong>15:00:</strong> Еженедельные события и конкурсы</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="schedule-card bg-dark text-light p-4 rounded shadow mb-4">
+                    <h4 class="text-primary mb-3"><i class="bi bi-moon-stars me-2"></i>Вечерние активности</h4>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><strong>18:00 - 20:00:</strong> Культурные мероприятия, концерты</li>
+                        <li class="mb-2"><strong>19:00 - 21:00:</strong> Ночные смены экстренных служб</li>
+                        <li class="mb-2"><strong>20:00:</strong> Ролевые события и фестивали</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="schedule-card bg-dark text-light p-4 rounded shadow mb-4">
+                    <h4 class="text-primary mb-3"><i class="bi bi-calendar-event me-2"></i>Специальные события</h4>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><strong>Суббота 14:00:</strong> Большой городской фестиваль</li>
+                        <li class="mb-2"><strong>Воскресенье 16:00:</strong> Спортивные соревнования</li>
+                        <li class="mb-2"><strong>Каждый день:</strong> Мини-ивенты и сюрпризы</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Призыв к действию -->
+<section id="donate" class="cta-section">
+    <div class="container-fluid">
+        <h2 class="mb-4">Готов начать приключение?</h2>
+        <p class="lead mb-4">Присоединяйтесь к тысячам игроков уже сегодня!</p>
+        <a href="{% url 'login' %}" class="btn btn-light btn-lg me-3">
+            <i class="bi bi-box-arrow-in-right me-2"></i>
+            Войти
+        </a>
+        <a href="{% url 'user_donation_items' %}" class="btn btn-outline-light btn-lg">
+            <i class="bi bi-bag me-2"></i>
+            Донат предметы
+        </a>
+    </div>
+</section>
+
+
+{% endblock %}

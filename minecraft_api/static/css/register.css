@@ -1,0 +1,100 @@
+/* Стили для страницы регистрации */
+
+/* Кастомные стили для формы регистрации */
+#registerForm .form-control {
+    transition: all 0.3s ease;
+}
+
+#registerForm .form-control:focus {
+    box-shadow: 0 0 0 0.2rem rgba(85, 170, 85, 0.25);
+    border-color: var(--minecraft-green);
+}
+
+#registerForm .invalid-feedback {
+    display: none;
+}
+
+#registerForm .form-control.is-invalid {
+    border-color: #dc3545;
+}
+
+#registerForm .form-control.is-invalid ~ .invalid-feedback {
+    display: block;
+}
+
+#registerForm .form-control.is-valid {
+    border-color: var(--minecraft-green);
+}
+
+/* Стили для кнопки регистрации */
+#registerBtn {
+    position: relative;
+    overflow: hidden;
+}
+
+#registerBtn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+#registerBtn.loading::after {
+    content: "";
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    top: 50%;
+    left: 50%;
+    margin-left: -10px;
+    margin-top: -10px;
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    border-top-color: transparent;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Адаптивность */
+@media (max-width: 576px) {
+    .minecraft-card {
+        margin: 1rem;
+        padding: 2rem 1.5rem;
+    }
+
+    .minecraft-card img {
+        height: 60px !important;
+        width: 60px !important;
+    }
+}
+
+/* Стили для валидации */
+.form-text {
+    font-size: 0.875rem;
+    color: #6c757d;
+}
+
+.alert {
+    border-radius: 8px;
+    border: none;
+}
+
+.alert-danger {
+    background: linear-gradient(135deg, #dc3545, #c82333);
+    color: white;
+}
+
+/* Фокус на полях */
+.minecraft-input:focus {
+    background: #2f2f2f;
+    color: white;
+}
+
+/* Плейсхолдеры */
+.minecraft-input::placeholder {
+    color: #adb5bd;
+    opacity: 0.7;
+}

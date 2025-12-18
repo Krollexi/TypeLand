@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Донат предметы - Typeland{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-5">
+    <div class="text-center mb-5">
+        <h1 class="text-success">
+            <i class="bi bi-bag-fill me-2"></i>
+            Донат предметы
+        </h1>
+        <p class="lead">Улучшите свой игровой опыт с нашими донат предметами</p>
+    </div>
+
+    <!-- Предметы -->
+    <div class="row">
+        {% for item in items %}
+        <div class="col-md-4 mb-4">
+            <div class="minecraft-card p-4 text-center h-100" style="border-color: {{ item.name_color }}; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3), 0 0 0 2px {{ item.name_color }}20;">
+                <div class="mb-3">
+                    {% if item.image %}
+                        <img src="/media/{{ item.image }}" alt="{{ item.name }}" class="img-fluid" style="max-height: 80px;">
+                    {% else %}
+                        <i class="bi bi-gift text-success fs-1"></i>
+                    {% endif %}
+                </div>
+                <h4 style="color: {{ item.name_color }};">{{ item.name }}</h4>
+                <p class="text-muted mb-3">{{ item.description }}</p>
+                <div class="mb-3">
+                    <div class="fs-5 fw-bold text-white">{{ item.price }} руб.</div>
+                </div>
+                <button class="btn btn-minecraft w-100" data-item-id="{{ item.id }}" data-item-name="{{ item.name }}" data-item-price="{{ item.price }}" onclick="buyItem(this)">
+                    <i class="bi bi-cart-plus me-2"></i>
+                    Купить
+                </button>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center">
+            <div class="minecraft-card p-5">
+                <i class="bi bi-info-circle text-muted fs-1 mb-3"></i>
+                <h4 class="text-muted">Предметы временно недоступны</h4>
+                <p class="text-muted">Пожалуйста, зайдите позже</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Информация о покупке -->
+    <div class="row mt-5">
+        <div class="col-md-8 mx-auto">
+            <div class="minecraft-card p-4">
+                <h5 class="text-success mb-3">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Как купить донат предметы?
+                </h5>
+                <ol class="text-muted">
+                    <li>Выберите понравившийся предмет</li>
+                    <li>Нажмите кнопку "Купить"</li>
+                    <li>Подтвердите покупку</li>
+                    <li>Предмет будет добавлен к вашему аккаунту автоматически</li>
+                </ol>
+                <div class="alert alert-info">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    Все покупки обрабатываются мгновенно. Если возникли проблемы, обратитесь в поддержку.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Функция для получения CSRF токена
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+function buyItem(button) {
+    const itemId = button.dataset.itemId;
+    const itemName = button.dataset.itemName;
+    const price = button.dataset.itemPrice;
+
+    Swal.fire({
+        title: `Купить ${itemName}?`,
+        text: `Стоимость: ${price} руб.`,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#55aa55',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: 'Купить',
+        cancelButtonText: 'Отмена'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            // Показываем загрузку
+            Swal.fire({
+                title: 'Обработка...',
+                text: 'Пожалуйста, подождите',
+                allowOutsideClick: false,
+                showConfirmButton: false,
+                willOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+
+            // AJAX запрос на покупку
+            fetch('/buy-item/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify({
+                    item_id: parseInt(itemId)
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    Swal.fire({
+                        title: 'Успех!',
+                        text: data.message,
+                        icon: 'success',
+                        confirmButtonText: 'Отлично!'
+                    });
+                } else {
+                    Swal.fire({
+                        title: 'Ошибка',
+                        text: data.message,
+                        icon: 'error',
+                        confirmButtonText: 'Понятно'
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                Swal.fire({
+                    title: 'Ошибка',
+                    text: 'Произошла ошибка при покупке',
+                    icon: 'error',
+                    confirmButtonText: 'Понятно'
+                });
+            });
+        }
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Вход - Typeland{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/login.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-4">
+        <div class="minecraft-card p-4 mt-5">
+            <div class="text-center mb-4">
+                <img src="{% static 'images/typeland_logo.png' %}"
+                     alt="Typeland Logo"
+                     class="mb-3"
+                     style="height: 80px; width: 80px; border-radius: 50%;">
+            </div>
+            
+            <form method="post" id="loginForm">
+                {% csrf_token %}
+
+                {% if form.errors %}
+                <div class="alert alert-danger" id="formErrors">
+                    Неверное имя пользователя или пароль.
+                </div>
+                {% endif %}
+
+                <div class="mb-3">
+                    <label class="form-label">Имя пользователя</label>
+                    <input type="text" class="form-control minecraft-input" name="username" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Пароль</label>
+                    <input type="password" class="form-control minecraft-input" name="password" required>
+                </div>
+
+                <button type="submit" class="btn btn-minecraft w-100" id="loginBtn">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>
+                    Войти
+                </button>
+                
+                <div class="text-center mt-3">
+                    <small class="text-muted">
+                        Для демо: admin / admin123
+                    </small>
+                    <br>
+                    <small class="text-muted">
+                        Нет аккаунта? <a href="{% url 'register' %}" class="text-success">Зарегистрируйтесь</a>
+                    </small>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/login.js' %}"></script>
+{% endblock %}
